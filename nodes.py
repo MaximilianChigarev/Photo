@@ -22,7 +22,6 @@ class Operation:
 
 @dataclass(frozen=True)
 class Number:
-    """Один и тот же диапазон используется в меню и при проверке DSL."""
     label: str
     default: float
     low: float
@@ -68,11 +67,9 @@ def blend(a, b, alpha):
 
 
 def split(x):
-    # None означает, что в этот выход в текущем такте ничего не отправляем.
     return (x, None) if x % 2 == 0 else (None, x)
 
 
-# Входы и выходы определены до чтения схемы. Строки реестра можно переиспользовать.
 FACTOR = Number("Коэффициент (1 = без изменений)", 1.5, 0, 5)
 OPS = {
     "numbers": Operation((), (int,), iter, (list,)),
