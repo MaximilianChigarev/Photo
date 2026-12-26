@@ -1,4 +1,3 @@
-"""Конвейер СМП. Без аргументов открывается меню, с файлом выполняется схема."""
 import argparse
 import logging
 import math
@@ -30,7 +29,6 @@ def ask_number(rule):
 
 
 def menu():
-    """Меню просто пишет текст на том же DSL, что используется в файлах .pipe."""
     source = input("Папка или файл [input]: ").strip().strip('"') or "input"
     folder = input("Папка результатов [output]: ").strip().strip('"') or "output"
     lines = [f"p0:Photo = load({source!r})"]
@@ -56,7 +54,6 @@ def menu():
 
 
 def demo_join(hang, timeout):
-    """Подадим на настоящий сумматор по одному числу и пропустим второй END при сбое."""
     channels = {key: Channel(key, int) for key in ("a", "b", "total")}
     channels["a"].put(1)
     channels["b"].put(10)
@@ -69,7 +66,6 @@ def demo_join(hang, timeout):
 
 
 def check_folders(steps):
-    # Не даём двум ветвям одновременно записывать одни и те же файлы.
     sources = set()
     destinations = set()
     for step in steps:
