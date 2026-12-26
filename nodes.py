@@ -14,10 +14,10 @@ class Photo:
 
 @dataclass(frozen=True)
 class Operation:
-    inputs: tuple[type, ...]    # тип каждого входного канала, по порядку
-    outputs: tuple[type, ...]   # тип каждого выходного канала
+    inputs: tuple[type, ...]
+    outputs: tuple[type, ...]
     function: Callable
-    params: tuple = ()         # константы задаются после имён входов
+    params: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,6 @@ def save(photo, directory):
 
 
 def photo_filter(function, *parameters):
-    """Обёртка сохраняет имя файла при применении фильтра Pillow."""
     def apply(photo, *values):
         return Photo(photo.name, function(photo.image, *values))
 
