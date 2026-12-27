@@ -1,3 +1,4 @@
+"""Выполнение уже проверенной схемы. Каждый экземпляр Node — отдельный поток."""
 import logging
 import threading
 import time
@@ -5,22 +6,26 @@ from queue import Empty, Full, Queue
 
 from nodes import OPS
 
-END = object()
+END = object()  # служебное сообщение, общее для всех потоков
 
 
 class Channel(Queue):
     def __init__(self, name, data_type):
+        # После split одна ветвь чисел может накопиться до появления другой.
+        # Лимит нужен на тяжёлых фотографиях. Числа берём из конечных списков.
         super().__init__(maxsize=0 if data_type is int else 3)
         self.name = name
         self.data_type = data_type
 
     def put(self, item, *args, **kwargs):
+        # Дополнительная защита от ошибок в реализации самих функций Python.
         if item is not END and type(item) is not self.data_type:
             raise TypeError(f"Узел вернул неверный тип для канала «{self.name}»")
         super().put(item, *args, **kwargs)
 
 
 class Cancelled(Exception):
+    pass  # Сигнал отмены после ошибки другого потока
 
 
 class Node(threading.Thread):
@@ -46,12 +51,13 @@ class Node(threading.Thread):
             try:
                 return channel.get(timeout=min(0.1, remaining))
             except Empty:
-                pass
+                pass  # снова проверим флаг stop и оставшееся время
         raise Cancelled()
 
     def send(self, result):
         if not self.outputs:
             return
+        # END рассылаем всем. В остальных случаях каждому выходу своё значение.
         if result is END:
             result = (END,) * len(self.outputs)
         elif len(self.outputs) == 1:
@@ -109,6 +115,7 @@ def run_nodes(steps, channels, timeout):
         if stop.is_set():
             raise RuntimeError(errors.get_nowait())
     finally:
+        # Потоки, ожидающие очередь, проверяют stop не реже раза за 0,1 с.
         stop.set()
         for node in nodes:
             if node.is_alive():
